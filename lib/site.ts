@@ -77,8 +77,8 @@ export type Project = {
  * preference; the browser plays the first one it supports:
  *
  *   src: [
- *     { src: "/video/yshai.webm", type: "video/webm" },
- *     { src: "/video/yshai.mp4", type: "video/mp4" },
+ *     { src: "/video/yasdah.webm", type: "video/webm" },
+ *     { src: "/video/yasdah.mp4", type: "video/mp4" },
  *   ]
  */
 export type ProjectPreview =
@@ -114,17 +114,26 @@ type ProjectSource = Omit<
 
 const projects: ProjectSource[] = [
   {
-    slug: "yshai",
-    name: "YSHAI",
+    slug: "yasdah",
+    name: "Yasdah",
     year: "2025",
-    image: "/img/project-1.png",
-    live: "https://www.yshai.cloud/",
-    repoPrivate: true,
+    image: "/img/yasdah.png",
+    live: "https://yasdah.com",
+    repo: "https://github.com/YASHDEV42/yasdah",
     videos: [
-      { youtubeId: "MADwak6SvSI", url: "https://youtu.be/MADwak6SvSI" },
-      { youtubeId: "LKWbRl00IUA", url: "https://youtu.be/LKWbRl00IUA" },
+      { youtubeId: "TzL9Zs2PyxQ", url: "https://youtu.be/TzL9Zs2PyxQ" },
+      { youtubeId: "xlKlKd6Qy-4", url: "https://youtube.com/shorts/xlKlKd6Qy-4" },
     ],
-    stack: ["Next.js 16", "NestJS", "PostgreSQL", "BullMQ", "Redis", "AI SDK"],
+    stack: [
+      "Next.js 16",
+      "React 19",
+      "NestJS 11",
+      "PostgreSQL",
+      "Redis / BullMQ",
+      "Meta Graph API",
+      "Gemini",
+      "Paddle",
+    ],
   },
   {
     slug: "yashblog",
