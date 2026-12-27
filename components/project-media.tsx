@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl"
 import type { ProjectVideo } from "@/lib/site"
 import { BrowserFrame, displayHost } from "./browser-frame"
 
+const videoKey = (video: ProjectVideo) => video.file ?? video.youtubeId
+
 export function ProjectMedia({
   name,
   image,
@@ -21,7 +23,7 @@ export function ProjectMedia({
 }) {
   const t = useTranslations("Media")
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null)
-  const activeVideo = videos?.find((video) => video.youtubeId === activeVideoId)
+  const activeVideo = videos?.find((video) => videoKey(video) === activeVideoId)
   const firstVideo = videos?.[0]
   const host = url ? displayHost(url) : undefined
 
@@ -45,8 +47,23 @@ export function ProjectMedia({
   return (
     <div className="mt-10">
       <BrowserFrame label={host}>
-        <div className="relative aspect-video overflow-hidden">
-          {activeVideo ? (
+        <div
+          className={`relative overflow-hidden ${
+            // Hosted files are vertical: give them height instead of a 16:9 box.
+            activeVideo?.file ? "h-[min(80svh,44rem)] bg-black" : "aspect-video"
+          }`}
+        >
+          {activeVideo?.file ? (
+            <video
+              key={activeVideo.file}
+              src={activeVideo.file}
+              aria-label={`${name} — ${activeVideo.label}`}
+              className="absolute inset-0 h-full w-full object-contain"
+              controls
+              autoPlay
+              playsInline
+            />
+          ) : activeVideo ? (
             <iframe
               key={activeVideo.youtubeId}
               src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}`}
@@ -70,7 +87,7 @@ export function ProjectMedia({
               <div className="absolute inset-0 bg-background/35" aria-hidden="true" />
               <button
                 type="button"
-                onClick={() => setActiveVideoId(firstVideo.youtubeId)}
+                onClick={() => setActiveVideoId(videoKey(firstVideo))}
                 className="group absolute inset-0 flex flex-col items-center justify-center gap-3 text-foreground"
                 aria-label={t("load", { label: firstVideo.label, name })}
               >
@@ -90,12 +107,12 @@ export function ProjectMedia({
         <span className="label me-1 text-muted-foreground">{videos.length > 1 ? t("demoVideos") : t("demoVideo")}</span>
         {videos.map((video) => (
           <button
-            key={video.youtubeId}
+            key={videoKey(video)}
             type="button"
-            onClick={() => setActiveVideoId(video.youtubeId)}
-            aria-pressed={activeVideoId === video.youtubeId}
+            onClick={() => setActiveVideoId(videoKey(video))}
+            aria-pressed={activeVideoId === videoKey(video)}
             className={`rounded-full border px-3 py-1.5 text-sm leading-relaxed transition-colors ${
-              activeVideoId === video.youtubeId
+              activeVideoId === videoKey(video)
                 ? "border-accent bg-accent text-accent-foreground"
                 : "border-border text-muted-foreground hover:border-accent hover:text-accent"
             }`}
@@ -103,9 +120,9 @@ export function ProjectMedia({
             {video.label}
           </button>
         ))}
-        {videos.map((video) => (
+        {videos.map((video) => video.url && (
           <a
-            key={`${video.youtubeId}-fallback`}
+            key={`${videoKey(video)}-fallback`}
             href={video.url}
             target="_blank"
             rel="noopener noreferrer"

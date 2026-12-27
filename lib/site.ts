@@ -92,11 +92,12 @@ export type PreviewVideoSource = {
   type: string;
 };
 
-export type ProjectVideo = {
-  label: string;
-  youtubeId: string;
-  url: string;
-};
+/** A demo on the case-study page: a YouTube embed or a file in /public. */
+export type ProjectVideo = { label: string } & ProjectVideoSource;
+
+export type ProjectVideoSource =
+  | { youtubeId: string; url: string; file?: never }
+  | { file: string; youtubeId?: never; url?: never };
 
 type ProjectSource = Omit<
   Project,
@@ -109,7 +110,7 @@ type ProjectSource = Omit<
   | "outcome"
   | "videos"
 > & {
-  videos?: Omit<ProjectVideo, "label">[];
+  videos?: ProjectVideoSource[];
 };
 
 const projects: ProjectSource[] = [
@@ -120,10 +121,7 @@ const projects: ProjectSource[] = [
     image: "/img/yasdah.png",
     live: "https://yasdah.com",
     repo: "https://github.com/YASHDEV42/yasdah",
-    videos: [
-      { youtubeId: "TzL9Zs2PyxQ", url: "https://youtu.be/TzL9Zs2PyxQ" },
-      { youtubeId: "xlKlKd6Qy-4", url: "https://youtube.com/shorts/xlKlKd6Qy-4" },
-    ],
+    videos: [{ file: "/video/yasdah-ar.mp4" }],
     stack: [
       "Next.js 16",
       "React 19",
