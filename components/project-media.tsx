@@ -3,9 +3,10 @@
 import Image from "next/image"
 import { useState } from "react"
 import { ArrowUpRight, Play } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import type { ProjectVideo } from "@/lib/site"
 import { BrowserFrame, displayHost } from "./browser-frame"
+import { useMediaQuery } from "./use-media-query"
 
 const videoKey = (video: ProjectVideo) => video.file ?? video.youtubeId
 
@@ -22,6 +23,9 @@ export function ProjectMedia({
   url?: string
 }) {
   const t = useTranslations("Media")
+  const locale = useLocale()
+  // Phones get the vertical cut, larger screens the 16:9 one.
+  const vertical = useMediaQuery("(max-width: 639px)")
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null)
   const activeVideo = videos?.find((video) => videoKey(video) === activeVideoId)
   const firstVideo = videos?.[0]
@@ -49,14 +53,13 @@ export function ProjectMedia({
       <BrowserFrame label={host}>
         <div
           className={`relative overflow-hidden ${
-            // Hosted files are vertical: give them height instead of a 16:9 box.
-            activeVideo?.file ? "h-[min(80svh,44rem)] bg-black" : "aspect-video"
+            activeVideo?.file ? "aspect-[9/16] sm:aspect-video" : "aspect-video"
           }`}
         >
           {activeVideo?.file ? (
             <video
               key={activeVideo.file}
-              src={activeVideo.file}
+              src={`${activeVideo.file}-${locale}-${vertical ? "vertical" : "wide"}.mp4`}
               aria-label={`${name} — ${activeVideo.label}`}
               className="absolute inset-0 h-full w-full object-contain"
               controls
@@ -103,7 +106,8 @@ export function ProjectMedia({
         </div>
       </BrowserFrame>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      {/* A hosted video follows the site language, so there is nothing to pick. */}
+      {videos.some((video) => video.youtubeId) && <div className="mt-4 flex flex-wrap items-center gap-3">
         <span className="label me-1 text-muted-foreground">{videos.length > 1 ? t("demoVideos") : t("demoVideo")}</span>
         {videos.map((video) => (
           <button
@@ -132,7 +136,7 @@ export function ProjectMedia({
             <ArrowUpRight className="h-3.5 w-3.5 rtl:rotate-[-90deg]" aria-hidden="true" />
           </a>
         ))}
-      </div>
+      </div>}
     </div>
   )
 }

@@ -92,11 +92,15 @@ export type PreviewVideoSource = {
   type: string;
 };
 
-/** A demo on the case-study page: a YouTube embed or a file in /public. */
+/** A demo on the case-study page: a YouTube embed or hosted files. */
 export type ProjectVideo = { label: string } & ProjectVideoSource;
 
 export type ProjectVideoSource =
   | { youtubeId: string; url: string; file?: never }
+  /**
+   * Base path in /public of a video that follows the site language. Every
+   * locale needs `<file>-<locale>-wide.mp4` and `<file>-<locale>-vertical.mp4`.
+   */
   | { file: string; youtubeId?: never; url?: never };
 
 type ProjectSource = Omit<
@@ -121,7 +125,7 @@ const projects: ProjectSource[] = [
     image: "/img/yasdah.png",
     live: "https://yasdah.com",
     repo: "https://github.com/YASHDEV42/yasdah",
-    videos: [{ file: "/video/yasdah-ar.mp4" }],
+    videos: [{ file: "/video/yasdah" }],
     stack: [
       "Next.js 16",
       "React 19",
@@ -223,7 +227,9 @@ export function getProjects(t: Translate): Project[] {
       outcome: t(`${key}.outcome`),
       videos: project.videos?.map((video, index) => ({
         ...video,
-        label: t(`${key}.video${index + 1}`),
+        label: video.file
+          ? t("Media.demoVideo")
+          : t(`${key}.video${index + 1}`),
       })),
     };
   });
